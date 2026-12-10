@@ -63,6 +63,7 @@ class ProviderContractTests(unittest.TestCase):
         for forge, legacy, expected in (
             (TEST_KEY, "", TEST_KEY),
             ("", legacy_key, legacy_key),
+            ("   ", legacy_key, legacy_key),
             (TEST_KEY, legacy_key, TEST_KEY),
         ):
             with self.subTest(forge=bool(forge), legacy=bool(legacy)), patch.dict(
