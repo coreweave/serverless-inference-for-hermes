@@ -7,6 +7,7 @@
 providers:
   coreweave-project:
     base_url: https://api.inference.wandb.ai/v1
-    api_key_env: COREWEAVE_API_KEY
+    # For a workspace using the legacy variable, set api_key_env to COREWEAVE_API_KEY.
+    api_key_env: FORGE_API_KEY
     extra_headers:
       openai-project: TEAM/PROJECT

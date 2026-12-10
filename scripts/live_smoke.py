@@ -32,9 +32,9 @@ def main():
     if subprocess.check_output(
         ["git", "-C", str(hermes), "status", "--porcelain", "--untracked-files=all"], text=True).strip():
         raise SystemExit("Use a clean Hermes checkout; tracked and untracked changes are not allowed.")
-    key = os.environ.get("COREWEAVE_API_KEY", "").strip()
+    key = os.environ.get("FORGE_API_KEY", "").strip() or os.environ.get("COREWEAVE_API_KEY", "").strip()
     if not key:
-        raise SystemExit("Supply the approved demo key through COREWEAVE_API_KEY; never a command argument.")
+        raise SystemExit("Supply the approved demo key through FORGE_API_KEY or COREWEAVE_API_KEY.")
     os.umask(0o077)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run = PLUGIN / ".local" / ("live-" + stamp)
@@ -55,7 +55,7 @@ def main():
                       "Use read_file to verify output.txt, then say whether it matches. Use only file tools.")
     env = {"PATH": os.environ["PATH"], "HOME": str(home), "HERMES_HOME": str(home),
            "HERMES_RUNTIME_DIR": str(run / "runtime"), "PYTHONPATH": str(hermes),
-           "COREWEAVE_API_KEY": key}
+           "FORGE_API_KEY": key}
     # Keep the sandbox's egress proxy and trust roots without inheriting other credentials.
     proxy_values = []
     for name in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):

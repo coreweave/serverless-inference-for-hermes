@@ -32,7 +32,7 @@ class ProviderContractTests(unittest.TestCase):
             "PATH": os.environ.get("PATH", ""),
             "HOME": str(cls.home),
             "HERMES_HOME": str(cls.home),
-            "COREWEAVE_API_KEY": TEST_KEY,
+            "FORGE_API_KEY": TEST_KEY,
         }, clear=True)
         env.start()
         cls.addClassCleanup(env.stop)
@@ -55,18 +55,28 @@ class ProviderContractTests(unittest.TestCase):
         self.assertEqual(len(matches), 1)
         self.assertEqual(matches[0].display_name, "CoreWeave Inference")
         self.assertTrue(matches[0].listed())
+        self.assertEqual(self.profile.signup_url, "https://forge.coreweave.com/settings")
 
     def test_runtime_uses_coreweave_key_endpoint_and_transport(self):
         from hermes_cli.runtime_provider import resolve_runtime_provider
-        runtime = resolve_runtime_provider(requested="coreweave")
-        self.assertEqual(runtime["api_key"], TEST_KEY)
-        self.assertEqual(runtime["base_url"], "https://api.inference.wandb.ai/v1")
-        self.assertEqual(runtime["api_mode"], "chat_completions")
+        legacy_key = "test-legacy-key-not-a-real-credential"
+        for forge, legacy, expected in (
+            (TEST_KEY, "", TEST_KEY),
+            ("", legacy_key, legacy_key),
+            (TEST_KEY, legacy_key, TEST_KEY),
+        ):
+            with self.subTest(forge=bool(forge), legacy=bool(legacy)), patch.dict(
+                os.environ, {"FORGE_API_KEY": forge, "COREWEAVE_API_KEY": legacy}
+            ):
+                runtime = resolve_runtime_provider(requested="coreweave")
+                self.assertEqual(runtime["api_key"], expected)
+                self.assertEqual(runtime["base_url"], "https://api.inference.wandb.ai/v1")
+                self.assertEqual(runtime["api_mode"], "chat_completions")
 
     def test_missing_key_fails_instead_of_selecting_another_provider(self):
         from hermes_cli.auth import AuthError
         from hermes_cli.runtime_provider import resolve_runtime_provider
-        with patch.dict(os.environ, {"COREWEAVE_API_KEY": ""}):
+        with patch.dict(os.environ, {"FORGE_API_KEY": "", "COREWEAVE_API_KEY": ""}):
             with self.assertRaises(AuthError) as result:
                 resolve_runtime_provider(requested="coreweave")
         self.assertEqual(result.exception.code, "missing_api_key")

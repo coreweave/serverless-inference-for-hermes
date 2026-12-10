@@ -35,8 +35,9 @@ For development in an approved workspace, copy only `__init__.py` and
 `$HERMES_HOME/plugins/model-providers/coreweave/`.
 Keep private test evidence and local notes outside the installed plugin.
 
-Get an inference-enabled [W&B API key](https://wandb.ai/authorize). Supply it through
-your workspace's secret mechanism as `COREWEAVE_API_KEY`, then run `hermes model`
+Create an inference-enabled key in [Forge settings](https://forge.coreweave.com/settings).
+Supply it through your workspace's secret mechanism as `FORGE_API_KEY`. Hermes
+uses `COREWEAVE_API_KEY` as a fallback for existing setups. Run `hermes model`
 and choose **CoreWeave Inference**. Select a model available to your account.
 Do not put the key in source, command arguments, or recorded output.
 
@@ -108,7 +109,7 @@ A nonexistent model returned a generic HTTP 404, which Hermes classified as an
 unknown, retryable error. Full chat-loop recovery and model-permission denials
 remain unverified.
 
-With a separate approved demo identity supplied through `COREWEAVE_API_KEY`, run:
+With a separate approved demo identity supplied through `FORGE_API_KEY`, run:
 
 ```bash
 python3 scripts/live_smoke.py --hermes /absolute/path/to/hermes-agent --model YOUR_MODEL_ID
