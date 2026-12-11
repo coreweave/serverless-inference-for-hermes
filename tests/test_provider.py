@@ -60,13 +60,13 @@ class ProviderContractTests(unittest.TestCase):
     def test_runtime_uses_coreweave_key_endpoint_and_transport(self):
         from hermes_cli.runtime_provider import resolve_runtime_provider
         legacy_key = "test-legacy-key-not-a-real-credential"
-        for forge, legacy, expected in (
-            (TEST_KEY, "", TEST_KEY),
-            ("", legacy_key, legacy_key),
-            ("   ", legacy_key, legacy_key),
-            (TEST_KEY, legacy_key, TEST_KEY),
+        for case, forge, legacy, expected in (
+            ("Forge only", TEST_KEY, "", TEST_KEY),
+            ("empty Forge key", "", legacy_key, legacy_key),
+            ("whitespace-only Forge key", "   ", legacy_key, legacy_key),
+            ("both keys set", TEST_KEY, legacy_key, TEST_KEY),
         ):
-            with self.subTest(forge=bool(forge), legacy=bool(legacy)), patch.dict(
+            with self.subTest(case=case), patch.dict(
                 os.environ, {"FORGE_API_KEY": forge, "COREWEAVE_API_KEY": legacy}
             ):
                 runtime = resolve_runtime_provider(requested="coreweave")
