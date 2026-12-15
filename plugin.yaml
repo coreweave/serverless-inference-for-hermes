@@ -4,6 +4,6 @@
 
 name: coreweave
 kind: model-provider
-version: 0.1.0
+version: 0.1.1
 description: CoreWeave Serverless Inference provider for Hermes Agent
 author: CoreWeave
